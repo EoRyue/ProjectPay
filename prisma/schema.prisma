@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  PLATFORM
+}
+
+enum WalletType {
+  SELLER
+  PLATFORM
+}
+
+enum OrderStatus {
+  PAID
+  REFUNDED
+}
+
+enum LedgerEntryType {
+  CREDIT
+  DEBIT
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  role      UserRole
+  createdAt DateTime @default(now())
+
+  wallets  Wallet[]
+  products Product[]
+  orders   Order[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id        String     @id @default(uuid())
+  userId    String
+  type      WalletType
+  createdAt DateTime   @default(now())
+
+  user          User          @relation(fields: [userId], references: [id])
+  ledgerEntries LedgerEntry[]
+
+  @@unique([userId, type])
+  @@index([userId])
+  @@map("wallets")
+}
+
+model Product {
+  id         String   @id @default(uuid())
+  sellerId   String
+  name       String
+  priceCents Int
+  stock      Int
+  createdAt  DateTime @default(now())
+
+  seller User    @relation(fields: [sellerId], references: [id])
+  orders Order[]
+
+  @@index([sellerId])
+  @@map("products")
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  buyerId     String
+  productId   String
+  quantity    Int
+  amountCents Int
+  status      OrderStatus @default(PAID)
+  createdAt   DateTime    @default(now())
+
+  buyer         User          @relation(fields: [buyerId], references: [id])
+  product       Product       @relation(fields: [productId], references: [id])
+  ledgerEntries LedgerEntry[]
+
+  @@index([buyerId])
+  @@index([productId])
+  @@map("orders")
+}
+
+model LedgerEntry {
+  id          String          @id @default(uuid())
+  orderId     String
+  walletId    String
+  amountCents Int
+  type        LedgerEntryType
+  description String
+  createdAt   DateTime        @default(now())
+
+  order  Order  @relation(fields: [orderId], references: [id])
+  wallet Wallet @relation(fields: [walletId], references: [id])
+
+  @@index([orderId])
+  @@index([walletId])
+  @@map("ledger_entries")
+}
+
+model IdempotencyKey {
+  id           String   @id @default(uuid())
+  key          String   @unique
+  statusCode   Int
+  responseBody Json
+  createdAt    DateTime @default(now())
+
+  @@map("idempotency_keys")
+}
