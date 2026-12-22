@@ -38,6 +38,7 @@ async function visualizarUsuarioPorId(req, res) {
 async function criarUsuario(req, res) {
   try {
     const { name, email, role } = req.body;
+    
     const usuario = await criarUsuarioService({ name, email, role });
 
     return res.status(201).json({ usuario });
