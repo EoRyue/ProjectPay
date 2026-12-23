@@ -27,7 +27,7 @@ const {
     salvarIdempotencyKeyRepository
 } = require("../repositories/idempotencyKeysRepository");
 
-const prisma = require("../data/prisma");
+const { prisma } = require("../data/prisma");
 
 async function visualizarPedidosService() {
     try {
