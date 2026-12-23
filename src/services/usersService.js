@@ -7,7 +7,7 @@ const {
 } = require("../repositories/usersRepository");
 
 const { criarCarteiraRepository } = require("../repositories/walletsRepository");
-const prisma = require("../data/prisma");
+const { prisma } = require("../data/prisma");
 
 const ROLES_VALIDAS = ["BUYER", "SELLER", "PLATFORM"];
 
@@ -121,6 +121,7 @@ async function atualizarUsuarioService(id, { name, email, role }) {
         const usuarioAtualizado = await atualizarUsuarioRepository(id, dadosAtualizacao);
 
         return usuarioAtualizado;
+        
     } catch (error) {
         if (error.code === "P2002") {
             const erro = new Error("Já existe um usuário cadastrado com este e-mail");
