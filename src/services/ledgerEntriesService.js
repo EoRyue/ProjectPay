@@ -9,10 +9,8 @@ async function visualizarLancamentosService() {
     try {
         const lancamentos = await visualizarLancamentosRepository();
 
-        if (!lancamentos) {
+        if (lancamentos.length === 0) {
             console.log("[!ALERTA - ledgerEntriesService]: Tabela de lançamentos vazia");
-
-            return null
         };
 
         return lancamentos;

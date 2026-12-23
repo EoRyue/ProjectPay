@@ -22,7 +22,11 @@ async function visualizarProdutoPorIdService(id) {
         if (!produto) {
             console.error(`[ERRO - productsService] - Não existe produto com o ID passado: ${id}`);
 
-            return null;
+            const erro = new Error(`Não existe produto com o ID passado: ${id}`);
+            
+            erro.statusCode = 404;
+
+            throw erro;
         };
 
         return produto;
