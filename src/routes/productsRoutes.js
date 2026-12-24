@@ -3,13 +3,12 @@ const {
   visualizarProdutos,
   visualizarProdutoPorId,
 } = require("../controllers/productsController");
+const { validateUuidParam } = require("../middlewares/validateUuidParam");
 
 const productsRoutes = Router();
 
 // Produtos são fixos (populados via seed): apenas rotas de consulta
-// Visualizar todos os produtos
 productsRoutes.get("/", visualizarProdutos);
-// Visualizar um produto específico
-productsRoutes.get("/:id", visualizarProdutoPorId);
+productsRoutes.get("/:id", validateUuidParam("id"), visualizarProdutoPorId);
 
 module.exports = productsRoutes;
