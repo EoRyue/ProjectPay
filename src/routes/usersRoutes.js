@@ -1,23 +1,24 @@
 const { Router } = require("express");
-const { 
-        visualizarUsuarios,
-        visualizarUsuarioPorId,
-        criarUsuario,
-        atualizarUsuario,
-        deletarUsuario
-      } = require("../controllers/usersController");
-      
-const userRoutes = new Router();
+const {
+  visualizarUsuarios,
+  visualizarUsuarioPorId,
+  criarUsuario,
+  atualizarUsuario,
+  deletarUsuario,
+} = require("../controllers/usersController");
 
-// Visualizar todos os usuários
+const {
+  validarCriacaoUsuario,
+  validarAtualizacaoUsuario,
+} = require("../middlewares/usersMiddleware");
+const { validateUuidParam } = require("../middlewares/validateUuidParam");
+
+const userRoutes = Router();
+
 userRoutes.get("/", visualizarUsuarios);
-// Visualizar usuário específico
-userRoutes.get("/:id", visualizarUsuarioPorId);
-// Criar novo usuário'
-userRoutes.post("/", criarUsuario);
-// Atualizar Usuário
-userRoutes.put("/:id", atualizarUsuario);
-// Deletar Usuário
-userRoutes.delete("/:id", deletarUsuario);
+userRoutes.get("/:id", validateUuidParam("id"), visualizarUsuarioPorId);
+userRoutes.post("/", validarCriacaoUsuario, criarUsuario);
+userRoutes.put("/:id", validateUuidParam("id"), validarAtualizacaoUsuario, atualizarUsuario);
+userRoutes.delete("/:id", validateUuidParam("id"), deletarUsuario);
 
 module.exports = userRoutes;
